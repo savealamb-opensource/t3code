@@ -1928,10 +1928,24 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
           fetchCwd,
           ["--git-dir", gitCommonDir, "count-objects", "-v"],
         );
+        const hostEnv = yield* HostProcess.Environment;
+        // Askpass settings cannot stop an SSH agent opening pinentry when OpenSSH adds a key.
+        // Only set options for Git's default ssh transport. Custom commands may use another client.
+        const useDefaultSsh =
+          hostEnv.SSH_AUTH_SOCK &&
+          hostEnv.GIT_SSH === undefined &&
+          hostEnv.GIT_SSH_COMMAND === undefined &&
+          (yield* executeGit(
+            "GitVcsDriver.fetchRemoteForStatus.sshCommand",
+            fetchCwd,
+            ["--git-dir", gitCommonDir, "config", "--get", "core.sshCommand"],
+            { allowNonZeroExit: true, env: { GIT_CONFIG: undefined } },
+          )).exitCode === 1;
         const options = (writableObjects: string) => ({
           ...fetchOptions,
           env: {
             ...STATUS_UPSTREAM_REFRESH_ENV,
+            ...(useDefaultSsh ? { GIT_SSH_COMMAND: "ssh -o AddKeysToAgent=no" } : {}),
             ...privateObjectDirectoryEnv(writableObjects, objectsPath, objectDirectories),
           },
         });

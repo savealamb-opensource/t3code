@@ -4,4 +4,9 @@ printf "GIT_ASKPASS=%s\n" "${GIT_ASKPASS:-}" >> "$T3_TEST_SSH_ASKPASS_LOG"
 printf "GIT_TERMINAL_PROMPT=%s\n" "${GIT_TERMINAL_PROMPT:-}" >> "$T3_TEST_SSH_ASKPASS_LOG"
 printf "SSH_ASKPASS=%s\n" "${SSH_ASKPASS:-}" >> "$T3_TEST_SSH_ASKPASS_LOG"
 printf "SSH_ASKPASS_REQUIRE=%s\n" "${SSH_ASKPASS_REQUIRE:-}" >> "$T3_TEST_SSH_ASKPASS_LOG"
+case " $* " in
+  *" -o AddKeysToAgent=no "*) disabled=yes ;;
+  *) disabled=no ;;
+esac
+printf "addKeysDisabled=%s\n" "$disabled" >> "$T3_TEST_SSH_ASKPASS_LOG"
 exit 1
