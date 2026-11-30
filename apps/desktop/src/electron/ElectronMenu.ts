@@ -24,6 +24,7 @@ export interface ElectronMenuTemplateInput {
   readonly window: Electron.BrowserWindow;
   readonly template: readonly Electron.MenuItemConstructorOptions[];
   readonly frame?: Electron.WebFrameMain;
+  readonly sourceType: Electron.ContextMenuParams["menuSourceType"];
 }
 
 const ElectronMenuOperation = Schema.Literals([
@@ -241,6 +242,7 @@ export const make = Effect.gen(function* () {
             try: () =>
               Electron.Menu.buildFromTemplate([...input.template]).popup({
                 window: input.window,
+                sourceType: input.sourceType,
                 ...(input.frame ? { frame: input.frame } : {}),
               }),
             catch: (cause) =>
